@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지수로그 | Jisu Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #6C63FF;
+    --primary-light: #EEF0FF;
+    --primary-mid: #A89CF5;
+    --text-main: #1a1a2e;
+    --text-sub: #555577;
+    --text-muted: #9999aa;
+    --bg: #ffffff;
+    --bg-section: #F8F8FC;
+    --border: #E8E8F0;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.7;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--primary);
+    letter-spacing: -0.3px;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-sub);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--primary); }
+
+  /* ── SECTIONS ── */
+  section { padding: 100px 5%; }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--primary);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-main);
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    font-size: 16px;
+    color: var(--text-sub);
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+    background: linear-gradient(160deg, #F4F3FF 0%, #ffffff 60%);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .hero-badge::before { content: "✦"; font-size: 10px; }
+  .hero-name {
+    font-size: clamp(42px, 7vw, 68px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+  .hero-name span { color: var(--primary); }
+  .hero-roles {
+    font-size: 17px;
+    color: var(--text-sub);
+    margin-bottom: 24px;
+    font-weight: 400;
+  }
+  .hero-desc {
+    font-size: 16px;
+    color: var(--text-sub);
+    line-height: 1.85;
+    margin-bottom: 36px;
+    max-width: 500px;
+  }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 13px 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+  .btn-outline {
+    border: 1.5px solid var(--border);
+    color: var(--text-sub);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  .hero-avatar {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    border: 3px solid #E0DDFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    flex-shrink: 0;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--bg-section); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 48px;
+  }
+  .about-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: border-color .2s, transform .2s;
+  }
+  .about-card:hover { border-color: var(--primary-mid); transform: translateY(-3px); }
+  .about-card-icon { font-size: 32px; margin-bottom: 14px; }
+  .about-card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+  .about-card-text {
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.75;
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--bg); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 48px;
+  }
+  .skill-card {
+    background: var(--bg-section);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    transition: background .2s, transform .2s;
+  }
+  .skill-card:hover { background: var(--primary-light); transform: translateY(-3px); }
+  .skill-icon { font-size: 28px; margin-bottom: 12px; }
+  .skill-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+  .skill-desc { font-size: 13px; color: var(--text-sub); line-height: 1.7; }
+
+  /* ── EXPERIENCE ── */
+  #experience { background: var(--bg-section); }
+  .exp-list {
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .exp-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    transition: border-color .2s;
+  }
+  .exp-item:hover { border-color: var(--primary-mid); }
+  .exp-item.highlight { border-left: 3px solid var(--primary); }
+  .exp-emoji { font-size: 30px; flex-shrink: 0; margin-top: 2px; }
+  .exp-content {}
+  .exp-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 5px;
+  }
+  .exp-title .badge {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .exp-desc { font-size: 14px; color: var(--text-sub); line-height: 1.75; }
+
+  /* ── VALUE ── */
+  #value { background: var(--bg); }
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 48px;
+  }
+  .value-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s;
+  }
+  .value-card:hover { transform: translateY(-3px); }
+  .value-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 3px 3px 0 0;
+  }
+  .value-icon { font-size: 30px; margin-bottom: 14px; }
+  .value-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+  .value-desc { font-size: 14px; color: var(--text-sub); line-height: 1.75; }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--primary);
+    color: #fff;
+    text-align: center;
+  }
+  #contact .section-label { color: rgba(255,255,255,0.7); }
+  #contact .section-title { color: #fff; }
+  #contact .section-desc { color: rgba(255,255,255,0.8); margin: 0 auto 36px; }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .contact-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background .2s;
+  }
+  .contact-btn:hover { background: rgba(255,255,255,0.28); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--text-main);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 28px;
+    font-size: 13px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-avatar { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    nav { padding: 0 4%; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 6%; }
+    .exp-item { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">지수로그</a>
+  <ul class="nav-links">
+    <li><a href="#about">소개</a></li>
+    <li><a href="#skills">강점</a></li>
+    <li><a href="#experience">경험</a></li>
+    <li><a href="#contact">연락</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">포트폴리오</div>
+      <h1 class="hero-name">안녕하세요,<br><span>지수로그</span>입니다 👋</h1>
+      <p class="hero-roles">코딩 강사 · 웹앱 개발자 · 여행 기록가</p>
+      <p class="hero-desc">
+        가르치고, 만들고, 경험하고, 나눕니다.<br>
+        제가 아는 걸 누구보다 쉽고 유용하게 전달하는 게 제일 좋아요.
+      </p>
+      <div class="hero-btns">
+        <a href="#experience" class="btn-primary">경험 보기 →</a>
+        <a href="#contact" class="btn-outline">연락하기</a>
+      </div>
+    </div>
+    <div class="hero-avatar">👩‍💻</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <p class="section-label">About Me</p>
+    <h2 class="section-title">저는 이런 사람이에요</h2>
+    <p class="section-desc">
+      코딩을 가르치고, 직접 앱을 만들고, 해외 곳곳을 여행하며 살아가고 있어요.<br>
+      어려운 걸 쉽게 설명하는 것, 아는 걸 아낌없이 나누는 것을 좋아합니다.
+    </p>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-card-icon">💻</div>
+        <div class="about-card-title">디미고 입시 코딩 강사</div>
+        <div class="about-card-text">한국디지털미디어고등학교 입시를 준비하는 학생들의 코딩 실력을 키우고 포트폴리오를 함께 설계해요. 단순히 가르치는 것에 그치지 않고, 실제로 합격시키는 것이 목표입니다.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">📱</div>
+        <div class="about-card-title">웹앱 개발자</div>
+        <div class="about-card-text">React(SPA · 컴포넌트 설계 · 상태관리), React Native · Flutter(크로스플랫폼 모바일), PWA(오프라인 지원 · 설치형 웹앱), Vanilla JS · HTML/CSS까지 — 프론트엔드 전반을 다루며 기획·개발·배포를 독립적으로 수행해요.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">✈️</div>
+        <div class="about-card-title">여행 마니아</div>
+        <div class="about-card-text">연 12회 이상 해외여행을 다니고 있어요. 가족이 일본에 거주 중이라 특히 일본 여행 경험이 깊고, 한국인이 잘 모르는 숨은 여행지를 찾아 다닙니다.</div>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🌐</div>
+        <div class="about-card-title">외국어·운동 러버</div>
+        <div class="about-card-text">새로운 언어를 배우는 걸 좋아하고, 운동으로 몸과 마음을 관리해요. 꾸준함이 최고의 능력이라고 믿습니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label">Skills</p>
+    <h2 class="section-title">제가 잘하는 것들이에요</h2>
+    <p class="section-desc">직접 경험하고 배운 것들만 담았어요. 다 조금씩이 아니라, 제대로 해봤습니다.</p>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon">🛠️</div>
+        <div class="skill-name">웹 · 모바일 앱 개발</div>
+        <div class="skill-desc">React(Hooks · Context · Redux), React Native, Flutter, PWA, Vanilla JS/HTML/CSS — 웹과 모바일을 아우르는 프론트엔드 스택. REST API 연동, 반응형 UI, 앱 배포까지 full-cycle로 혼자 처리해요.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🎓</div>
+        <div class="skill-name">코딩 교육</div>
+        <div class="skill-desc">어렵고 복잡한 개념도 초보자가 이해할 수 있게 쉽게 풀어서 설명해요. 학생의 눈높이에 맞춰 가르치는 게 특기입니다.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">📋</div>
+        <div class="skill-name">포트폴리오 기획</div>
+        <div class="skill-desc">학생이 어떤 걸 만들어야 합격에 유리한지, 어떻게 기획하면 설득력 있는지 함께 설계해요.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🗺️</div>
+        <div class="skill-name">여행 큐레이션</div>
+        <div class="skill-desc">한국인이 잘 모르는 숨은 장소와 예약 꿀팁을 정리해요. 직접 가봤기 때문에 확실한 정보만 줍니다.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">✍️</div>
+        <div class="skill-name">콘텐츠 제작</div>
+        <div class="skill-desc">블로그로 코딩 팁·여행 정보를 글로 정리하고, 유튜브 영상 편집 경험도 다수 보유하고 있어요. 정보를 보기 좋고 이해하기 쉽게 전달하는 것을 즐깁니다.</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔍</div>
+        <div class="skill-name">문제 해결력</div>
+        <div class="skill-desc">새로운 걸 배우고 직접 해결책을 찾아내는 것을 즐겨요. "일단 해보자"는 마인드로 다양한 도전을 해왔습니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <p class="section-label">Experience</p>
+    <h2 class="section-title">이런 일들을 해왔어요</h2>
+    <p class="section-desc">직접 해보고, 실패하고, 다시 도전하면서 쌓아온 경험들이에요.</p>
+    <div class="exp-list">
+      <div class="exp-item highlight">
+        <div class="exp-emoji">👩‍💻</div>
+        <div class="exp-content">
+          <div class="exp-title">디미고 입시 코딩 강사 <span class="badge">가장 자랑스러운 경험</span></div>
+          <div class="exp-desc">한국디지털미디어고등학교 입시를 준비하는 학생들의 코딩 실력과 포트폴리오를 함께 설계해요. 단순히 가르치는 데서 끝나지 않고, 실제로 합격으로 이어지도록 전략적으로 돕는 것이 목표입니다. 기획 방향 설정부터 코드 구현, 발표 준비까지 입시 전 과정을 함께합니다.</div>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-emoji">📱</div>
+        <div class="exp-content">
+          <div class="exp-title">웹 · 모바일 앱 다수 개발</div>
+          <div class="exp-desc">React(SPA · Hooks · 상태관리), React Native · Flutter(크로스플랫폼 앱), PWA(오프라인 · 설치형), Vanilla JS · HTML/CSS 등 다양한 스택으로 직접 기획부터 배포까지 수행했어요. REST API 연동, 컴포넌트 설계, 반응형 UI 구현을 포함한 실제 서비스 수준의 프로젝트들을 만들어왔습니다.</div>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-emoji">✈️</div>
+        <div class="exp-content">
+          <div class="exp-title">해외여행 연 12회 이상</div>
+          <div class="exp-desc">가족이 일본에 거주 중이라 일본은 남들과 다른 깊이로 경험했어요. 연 12회 이상의 해외여행에서 한국인이 잘 가지 않는 숨은 명소, 예약이 어려운 식당·숙소 정보를 직접 발굴하고, 블로그에 꼼꼼하게 정리해 공유하고 있습니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE -->
+<section id="value">
+  <div class="container">
+    <p class="section-label">What I Offer</p>
+    <h2 class="section-title">제가 드릴 수 있는 것들</h2>
+    <p class="section-desc">
+      제가 잘 아는 분야에서 진짜 도움이 되고 싶어요.<br>
+      거창하지 않아도, 실질적으로 유용한 것들을 드릴 수 있습니다.
+    </p>
+    <div class="value-grid">
+      <div class="value-card">
+        <div class="value-icon">🧑‍🏫</div>
+        <div class="value-title">쉬운 코딩 설명</div>
+        <div class="value-desc">어려운 개념도 초보자가 이해할 수 있게 풀어드려요. 주입식이 아니라 직접 만들어보면서 배우는 방식을 좋아합니다.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🗾</div>
+        <div class="value-title">일본 여행 꿀팁</div>
+        <div class="value-desc">현지 가족이 있어서 관광지 정보 이상의 꿀팁을 드릴 수 있어요. 예약 방법, 숨은 맛집, 이동 루트까지 실질적인 정보를 드립니다.</div>
+      </div>
+      <div class="value-card">
+        <div class="value-icon">🎯</div>
+        <div class="value-title">디미고 입시 조언</div>
+        <div class="value-desc">디미고를 목표로 하는 학생이라면 포트폴리오 기획부터 코딩 실력 키우기까지 경험을 바탕으로 실질적인 도움을 드릴 수 있어요.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <p class="section-label">Contact</p>
+    <h2 class="section-title">편하게 연락 주세요 😊</h2>
+    <p class="section-desc">
+      코딩 질문, 여행 꿀팁 요청, 디미고 입시 고민...<br>
+      어떤 이유든 좋아요. 아는 범위에서 최대한 도움 드릴게요!
+    </p>
+    <div class="contact-links">
+      <a href="#" class="contact-btn">📝 블로그</a>
+      <a href="#" class="contact-btn">📸 인스타그램</a>
+      <a href="mailto:" class="contact-btn">📧 이메일</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 지수로그 · Jisu Log — 아는 걸 나누는 사람</p>
+</footer>
+
+</body>
+</html>
